@@ -452,17 +452,6 @@ pub mod backends {
         crate::avx2::heads(prefix, bodies, out)
     }
 
-    /// AVX2 heads kernel for up to 16 one-block messages, two 8-lane groups
-    /// interleaved
-    ///
-    /// # Safety
-    ///
-    /// The running CPU must support AVX2.
-    #[cfg(all(target_arch = "x86_64", not(feature = "scalar")))]
-    pub unsafe fn avx2_8x2_heads(prefix: &[u8], bodies: &[&[u8]], out: &mut [u32]) {
-        crate::avx2::heads2(prefix, bodies, out)
-    }
-
     /// 16-lane AVX-512 kernel
     ///
     /// # Safety
@@ -963,9 +952,9 @@ mod dispatch {
                 .iter()
                 .all(|b| prefix.len() + b.len() <= batch::ONE_BLOCK_MAX)
         {
-            for (b, o) in bodies.chunks(16).zip(out.chunks_mut(16)) {
+            for (b, o) in bodies.chunks(8).zip(out.chunks_mut(8)) {
                 // SAFETY: select() returned Avx2_8, so AVX2 is available.
-                unsafe { backends::avx2_8x2_heads(prefix, b, o) };
+                unsafe { backends::avx2_8_heads(prefix, b, o) };
             }
             return;
         }

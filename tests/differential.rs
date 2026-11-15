@@ -678,28 +678,3 @@ fn short_heads_avx2_kernel() {
         }
     }
 }
-
-/// The interleaved 2x8 AVX2 heads kernel, called directly: every one-block
-/// length, lane counts across the 8- and 16-lane boundaries, ragged lengths
-#[cfg(all(target_arch = "x86_64", not(feature = "scalar")))]
-#[test]
-fn short_heads_avx2_2x8_kernel() {
-    if !is_x86_feature_detected!("avx2") {
-        return;
-    }
-    for total in 0..=55usize {
-        for split in [0, total / 2, total] {
-            let prefix = pattern(split, 5);
-            for count in [1usize, 7, 8, 9, 10, 15, 16] {
-                let bodies: Vec<Vec<u8>> = (0..count)
-                    .map(|i| pattern((total - split).saturating_sub(i % 5), (i * 3) as u8))
-                    .collect();
-                let refs: Vec<&[u8]> = bodies.iter().map(|b| b.as_slice()).collect();
-                let want: Vec<u32> = bodies.iter().map(|b| reference_head(&prefix, b)).collect();
-                let mut got = vec![0u32; count];
-                unsafe { tape_sha256::backends::avx2_8x2_heads(&prefix, &refs, &mut got) };
-                assert_eq!(got, want, "total {total} split {split} count {count}");
-            }
-        }
-    }
-}

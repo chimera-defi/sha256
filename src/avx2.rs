@@ -189,14 +189,3 @@ impl Lanes for Avx2 {
 pub(crate) unsafe fn heads(prefix: &[u8], bodies: &[&[u8]], out: &mut [u32]) {
     crate::batch::heads_lanes::<Avx2, { <Avx2 as Lanes>::N }>(prefix, bodies, out)
 }
-
-/// First digest word of each one-block message, for up to 16 bodies, two
-/// 8-lane groups interleaved
-///
-/// # Safety
-///
-/// The running CPU must support AVX2.
-#[target_feature(enable = "avx2")]
-pub(crate) unsafe fn heads2(prefix: &[u8], bodies: &[&[u8]], out: &mut [u32]) {
-    crate::batch::heads_lanes2::<Avx2, { <Avx2 as Lanes>::N }>(prefix, bodies, out)
-}
