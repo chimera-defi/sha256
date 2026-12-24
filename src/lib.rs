@@ -153,6 +153,7 @@ pub fn backend() -> &'static str {
 ///
 /// Panics if `msgs.len() != out.len()`.
 pub fn hash_many(msgs: &[&[u8]], out: &mut [[u8; 32]]) {
+    assert_eq!(msgs.len(), out.len());
     dispatch::hash_slices(&[], msgs, out);
 }
 
@@ -165,6 +166,7 @@ pub fn hash_many(msgs: &[&[u8]], out: &mut [[u8; 32]]) {
 ///
 /// Panics if `bodies.len() != out.len()`.
 pub fn hash_many_prefixed(prefix: &[u8], bodies: &[&[u8]], out: &mut [[u8; 32]]) {
+    assert_eq!(bodies.len(), out.len());
     dispatch::hash_slices(prefix, bodies, out);
 }
 
@@ -178,6 +180,8 @@ pub fn hash_many_prefixed(prefix: &[u8], bodies: &[&[u8]], out: &mut [[u8; 32]])
 ///
 /// Panics unless `left.len() == right.len() == out.len()`.
 pub fn hash_pairs(prefix: &[u8], left: &[&[u8]], right: &[&[u8]], out: &mut [[u8; 32]]) {
+    assert_eq!(left.len(), right.len());
+    assert_eq!(left.len(), out.len());
     dispatch::hash_pairs(prefix, left, right, out);
 }
 
@@ -187,6 +191,7 @@ pub fn hash_pairs(prefix: &[u8], left: &[&[u8]], right: &[&[u8]], out: &mut [[u8
 ///
 /// Panics if `msgs.len() != out.len()`.
 pub fn hash_messages(msgs: &[Message<'_>], out: &mut [[u8; 32]]) {
+    assert_eq!(msgs.len(), out.len());
     dispatch::hash(msgs, out);
 }
 
